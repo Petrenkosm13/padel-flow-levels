@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Рівні в Паделі — Краків</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0f14;
+    --surface: #161a22;
+    --border: #252b38;
+    --accent: #d4f53c;
+    --text: #e8ecf0;
+    --muted: #6b7585;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    min-height: 100vh;
+    padding: 0 0 80px;
+    overflow-x: hidden;
+  }
+
+  .hero {
+    position: relative;
+    padding: 56px 24px 48px;
+    text-align: center;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(212,245,60,0.07) 0%, transparent 70%),
+      repeating-linear-gradient(0deg, transparent, transparent 39px, var(--border) 39px, var(--border) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, var(--border) 39px, var(--border) 40px);
+    pointer-events: none;
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--accent);
+    color: #0d0f14;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 2px;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 11vw, 96px);
+    line-height: 0.9;
+    letter-spacing: 2px;
+    color: #fff;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero p {
+    font-size: 16px;
+    color: var(--muted);
+    max-width: 500px;
+    margin: 0 auto;
+    line-height: 1.65;
+    position: relative;
+  }
+
+  .container {
+    max-width: 840px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+
+  .section-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 36px 0 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── LEVEL CARD ── */
+  .level-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+  }
+  .level-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.3);
+  }
+  .level-card.open { border-color: #353d52; }
+
+  .level-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 20px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .level-pip {
+    width: 4px;
+    border-radius: 2px;
+    align-self: stretch;
+    min-height: 40px;
+    flex-shrink: 0;
+  }
+
+  .level-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 40px;
+    line-height: 1;
+    min-width: 66px;
+    letter-spacing: 1px;
+  }
+
+  .level-meta { flex: 1; min-width: 0; }
+  .level-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 21px;
+    letter-spacing: 0.3px;
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .level-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .level-bar-wrap {
+    width: 80px;
+    flex-shrink: 0;
+  }
+  .level-bar {
+    height: 5px;
+    border-radius: 3px;
+    width: 100%;
+    background: var(--border);
+    overflow: hidden;
+  }
+  .level-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+  }
+  .bar-pct {
+    font-size: 10px;
+    color: var(--muted);
+    text-align: right;
+    margin-bottom: 4px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .chevron {
+    color: var(--muted);
+    font-size: 14px;
+    transition: transform 0.28s;
+    margin-left: 6px;
+    flex-shrink: 0;
+  }
+  .level-card.open .chevron { transform: rotate(180deg); }
+
+  /* ── BODY ── */
+  .level-body {
+    display: none;
+    border-top: 1px solid var(--border);
+    padding: 18px 20px 22px 20px;
+  }
+  .level-card.open .level-body { display: block; }
+
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 16px;
+  }
+  .tag {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 12.5px;
+    padding: 3px 11px;
+    font-weight: 500;
+  }
+
+  /* checklist style skills */
+  .skills-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  @media(max-width:520px){ .skills-list { grid-template-columns: 1fr; } }
+
+  .skill-item {
+    background: rgba(255,255,255,0.03);
+    border-radius: 8px;
+    padding: 11px 13px;
+    border-left: 3px solid;
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+  .skill-item strong {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+    opacity: 0.6;
+  }
+
+  /* key question box */
+  .selfcheck {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 15px;
+    font-size: 13px;
+    margin-bottom: 12px;
+    line-height: 1.55;
+    color: #b0bac8;
+  }
+  .selfcheck-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .selfcheck ul { padding-left: 16px; }
+  .selfcheck li { margin-bottom: 3px; }
+
+  .tip-box {
+    background: rgba(212,245,60,0.05);
+    border: 1px solid rgba(212,245,60,0.15);
+    border-radius: 8px;
+    padding: 11px 15px;
+    font-size: 13px;
+    color: #c8d8a0;
+    line-height: 1.55;
+  }
+  .tip-box::before { content: '💡 '; }
+
+  /* ── PROGRESS STRIP ── */
+  .progress-strip {
+    display: flex;
+    gap: 4px;
+    margin: 32px 0 8px;
+    align-items: flex-end;
+  }
+  .ps-seg {
+    flex: 1;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .ps-seg:hover { opacity: 0.85; }
+  .ps-bar { width: 100%; border-radius: 4px; }
+  .ps-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    opacity: 0.8;
+  }
+
+  /* ── TABLE ── */
+  .ref-table-wrap {
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    margin-top: 8px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    min-width: 560px;
+  }
+  thead tr { background: #1c2130; }
+  th {
+    padding: 11px 14px;
+    text-align: left;
+    color: var(--muted);
+    font-weight: 700;
+    letter-spacing: 1px;
+    font-size: 10.5px;
+    text-transform: uppercase;
+  }
+  td { padding: 10px 14px; vertical-align: middle; }
+  tr + tr { border-top: 1px solid var(--border); }
+  tbody tr:nth-child(even) { background: rgba(255,255,255,0.01); }
+
+  .tl-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  /* color vars per level index */
+  .c0 { color:#5ba8f5; } .pip0,.bar0 { background:#5ba8f5; }
+  .c1 { color:#4dbdea; } .pip1,.bar1 { background:#4dbdea; }
+  .c2 { color:#3cf5c8; } .pip2,.bar2 { background:#3cf5c8; }
+  .c3 { color:#3cf5a0; } .pip3,.bar3 { background:#3cf5a0; }
+  .c4 { color:#b5f53c; } .pip4,.bar4 { background:#b5f53c; }
+  .c5 { color:#f5e03c; } .pip5,.bar5 { background:#f5e03c; }
+  .c6 { color:#f5b83c; } .pip6,.bar6 { background:#f5b83c; }
+  .c7 { color:#f5703c; } .pip7,.bar7 { background:#f5703c; }
+  .c8 { color:#d43cf5; } .pip8,.bar8 { background:#d43cf5; }
+
+  .sk0 { border-color:#5ba8f5; }
+  .sk1 { border-color:#4dbdea; }
+  .sk2 { border-color:#3cf5c8; }
+  .sk3 { border-color:#3cf5a0; }
+  .sk4 { border-color:#b5f53c; }
+  .sk5 { border-color:#f5e03c; }
+  .sk6 { border-color:#f5b83c; }
+  .sk7 { border-color:#f5703c; }
+  .sk8 { border-color:#d43cf5; }
+
+  @media(max-width:480px){
+    .level-bar-wrap { display:none; }
+    .level-num { font-size:32px; min-width:54px; }
+    .level-title { font-size:17px; }
+  }
+
+  .footer {
+    margin-top: 56px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="badge">🎾 Краків · Padel Levels Guide</div>
+  <h1>ЯКИЙ У ТЕБЕ<br><span>РІВЕНЬ?</span></h1>
+  <p>Повний гайд по всіх рівнях паделю — від першого разу до елітної гри. Знайди себе чесно.</p>
+</div>
+
+<div class="container">
+
+  <!-- visual progress strip -->
+  <div class="progress-strip" id="strip"></div>
+
+  <div class="section-label">Натисни на рівень щоб розгорнути</div>
+
+  <!-- ══════════════════════════════════════════════
+       LEVEL 1.0
+  ══════════════════════════════════════════════ -->
+  <div class="level-card" onclick="toggle(this)">
+    <div class="level-header">
+      <div class="level-pip pip0"></div>
+      <div class="level-num c0">1.0</div>
+      <div class="level-meta">
+        <div class="level-title">Абсолютний новачок</div>
+        <div class="level-sub">Ніколи не грав або вперше тримаю ракетку</div>
+      </div>
+      <div class="level-bar-wrap">
+        <div class="bar-pct">Рівень 1/9</div>
+        <div class="level-bar"><div class="level-bar-fill bar0" style="width:8%"></div></div>
+      </div>
+      <div class="chevron">▼</div>
+    </div>
+    <div class="level-body">
+      <div class="tag-list">
+        <span class="tag">🆕 Перший раз</span>
+        <span class="tag">❓ Правила невідомі</span>
+        <span class="tag">🎓 Потрібен тренер</span>
+      </div>
+      <div class="selfcheck">
+        <div class="selfcheck-title">🪞 Це ти, якщо…</div>
+        <ul>
+          <li>Не знаєш, як рахується очко або що таке подача</li>
+          <li>Тримаєш ракетку незручно, м'яч летить куди завгодно</li>
+          <li>Не розумієш навіщо потрібні скляні стіни</li>
+          <li>Ніколи не грав у теніс, сквош чи схожі ігри</li>
+        </ul>
+      </div>
+      <div class="skills-list">
+        <div class="skill-item sk0"><strong>Подача</strong>Не можеш зробити стабільну подачу — м'яч часто не потрапляє в квадрат</div>
+        <div class="skill-item sk0"><strong>Удари</strong>Намагаєшся потрапити по м'ячу, але технічно це ще не удар</div>
+        <div class="skill-item sk0"><strong>Стіна</strong>Не знаєш, що м'яч можна бити після відскоку від скла</div>
+        <div class="skill-item sk0"><strong>Позиція</strong>Стоїш де зручно — не розумієш де правильне місце</div>
+      </div>
+      <div class="tip-box">Запишись на 1–2 пробних тренування з тренером. Головна мета: навчитися тримати ракетку, зробити подачу та зрозуміти основні правила. Після цього гра одразу стане цікавішою!</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       LEVEL 1.5
+  ══════════════════════════════════════════════ -->
+  <div class="level-card" onclick="toggle(this)">
+    <div class="level-header">
+      <div class="level-pip pip1"></div>
+      <div class="level-num c1">1.5</div>
+      <div class="level-meta">
+        <div class="level-title">Перші кроки</div>
+        <div class="level-sub">Зіграв 3–10 разів, розумієш базові правила</div>
+      </div>
+      <div class="level-bar-wrap">
+        <div class="bar-pct">Рівень 2/9</div>
+        <div class="level-bar"><div class="level-bar-fill bar1" style="width:18%"></div></div>
+      </div>
+      <div class="chevron">▼</div>
+    </div>
+    <div class="level-body">
+      <div class="tag-list">
+        <span class="tag">✅ Правила знаю</span>
+        <span class="tag">🏓 Можу вдарити</span>
+        <span class="tag">🌀 Нестабільно</span>
+        <span class="tag">🚶 Пересування слабке</span>
+      </div>
+      <div class="selfcheck">
+        <div class="selfcheck-title">🪞 Це ти, якщо…</div>
+        <ul>
+          <li>Знаєш як рахується гейм і сет, вмієш подавати</li>
+          <li>Форхенд виходить, але бекхенд — ще ні</li>
+          <li>Знаєш про стіну, але ще не вмієш від неї грати</li>
+          <li>Після 20 хвилин починаєш губити концентрацію</li>
+        </ul>
+      </div>
+      <div class="skills-list">
+        <div class="skill-item sk1"><strong>Подача</strong>Подача виходить знизу, але часто в аут або в сітку</div>
+        <div class="skill-item sk1"><strong>Форхенд</strong>Є базовий удар, але не контролюєш куди летить</div>
+        <div class="skill-item sk1"><strong>Бекхенд</strong>Слабкий або взагалі відсутній — уникаєш таких м'ячів</div>
+        <div class="skill-item sk1"><strong>Стіна</strong>Знаєш про відскік від скла, але рідко вдається зіграти</div>
+      </div>
+      <div class="tip-box">Продовжуй грати — 1–2 рази на тиждень достатньо. Найважливіше зараз: навчитися стабільному бекхенду та хоча б спробувати грати від задньої стіни. Не соромся питати партнерів — всі починали так само.</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       LEVEL 2.0
+  ══════════════════════════════════════════════ -->
+  <div class="level-card" onclick="toggle(this)">
+    <div class="level-header">
+      <div class="level-pip pip2"></div>
+      <div class="level-num c2">2.0</div>
+      <div class="level-meta">
+        <div class="level-title">Початківець</div>
+        <div class="level-sub">Граєш регулярно кілька місяців, є базова техніка</div>
+      </div>
+      <div class="level-bar-wrap">
+        <div class="bar-pct">Рівень 3/9</div>
+        <div class="level-bar"><div class="level-bar-fill bar2" style="width:28%"></div></div>
+      </div>
+      <div class="chevron">▼</div>
+    </div>
+    <div class="level-body">
+      <div class="tag-list">
+        <span class="tag">🎯 Стабільна подача</span>
+        <span class="tag">🏓 Підтримую ралі</span>
+        <span class="tag">🪟 Намагаюсь від стіни</span>
+        <span class="tag">🤝 Граю в парі</span>
+      </div>
+      <div class="selfcheck">
+        <div class="selfcheck-title">🪞 Це ти, якщо…</div>
+        <ul>
+          <li>Можеш підтримувати просте ралі 5–8 ударів</li>
+          <li>Форхенд і бекхенд є, хоч і не завжди точні</li>
+          <li>Іноді вдається зіграти від задньої стіни</li>
+          <li>Знаєш де стояти приблизно, але ще не думаєш про тактику</li>
+        </ul>
+      </div>
+      <div class="skills-list">
+        <div class="skill-item sk2"><strong>Подача</strong>Подача знизу стабільна — потрапляєш у поле в 8 з 10 випадків</div>
+        <div class="skill-item sk2"><strong>Форхенд / Бекхенд</strong>Обидва є, але помилки ще часті — особливо під тиском</div>
+        <div class="skill-item sk2"><strong>Стіна (задня)</strong>Інколи вдається прийняти м'яч від задньої стіни — але нестабільно</div>
+        <div class="skill-item sk2"><strong>Позиція</strong>Розумієш що треба стояти разом з партнером, але забуваєш про це в грі</div>
+      </div>
+      <div class="tip-box">Фокус на стабільності — краще 10 точних ударів, ніж 3 сильних і 7 в сітку. Спробуй після кожного удару повертатися в правильну позицію — це змінить твою гру.</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       LEVEL 2.5
+  ══════════════════════════════════════════════ -->
+  <div class="level-card" onclick="toggle(this)">
+    <div class="level-header">
+      <div class="level-pip pip3"></div>
+      <div class="level-num c3">2.5</div>
+      <div class="level-meta">
+        <div class="level-title">Любитель-початківець</div>
+        <div class="level-sub">Впевнена база, граєш від стіни, є тактичне мислення</div>
+      </div>
+      <div class="level-bar-wrap">
+        <div class="bar-pct">Рівень 4/9</div>
+        <div class="level-bar"><div class="level-bar-fill bar3" style="width:38%"></div></div>
+      </div>
+      <div class="chevron">▼</div>
+    </div>
+    <div class="level-body">
+      <div class="tag-list">
+        <span class="tag">🪟 Граю від стіни</span>
+        <span class="tag">📍 Слідкую за позицією</span>
+        <span class="tag">🧠 Є елементи тактики</span>
+        <span class="tag">🏃 Рухаюсь активно</span>
+      </div>
+      <div class="selfcheck">
+        <div class="selfcheck-title">🪞 Це ти, якщо…</div>
+        <ul>
+          <li>Впевнено граєш від задньої стіни — це вже частина твоєї гри</li>
+          <li>Намагаєшся займати позицію біля сітки після атаки</li>
+          <li>Подача стабільна, іноді навмисне б'єш по лінії або в кут</li>
+          <li>Вже відчуваєш різницю між "просто вдарити" і вдарити правильно</li>
+        </ul>
+      </div>
+      <div class="skills-list">
+        <div class="skill-item sk3"><strong>Задня стіна</strong>Регулярно зустрічаєш м'яч після відскоку — не даєш йому вмерти</div>
+        <div class="skill-item sk3"><strong>Подача</strong>Стабільна подача, починаєш додавати силу або напрям</div>
+        <div class="skill-item sk3"><strong>Позиція</strong>Переміщуєшся разом з партнером — розумієш концепцію "пара"</div>
+        <div class="skill-item sk3"><strong>Лоб (lob)</strong>Знаєш що таке лоб і намагаєшся його використовувати у захисті</div>
+      </div>
+      <div class="tip-box">Ти на важливому переломному рівні! Зараз ключово навчитися бандесі (bandeja) — основному удару над головою в паделі. Одне-два заняття з тренером саме по цьому удару дадуть величезний прогрес.</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       LEVEL 3.0
+  ══════════════════════════════════════════════ -->
+  <div class="level-card" onclick="toggle(this)">
+    <div class="level-header">
+      <div class="level-pip pip4"></div>
+      <div class="level-num c4">3.0</div>
+      <div class="level-meta">
+        <div class="level-title">Середній любитель</div>
+        <div class="level-sub">Регулярний гравець зі стабільною грою та базою ударів</div>
+      </div>
+      <div class="level-bar-wrap">
+        <div class="bar-pct">Рівень 5/9</div>
+        <div class="level-bar"><div class="level-bar-fill bar4" style="width:50%"></div></div>
+      </div>
+      <div class="chevron">▼</div>
+    </div>
+    <div class="level-body">
+      <div class="tag-list">
+        <span class="tag">🎯 Стабільна гра</span>
+        <span class="tag">🪟 Впевнено від стін</span>
+        <span class="tag">🏸 Bandeja — є</span>
+        <span class="tag">📍 Тактична позиція</span>
+      </div>
+      <div class="selfcheck">
+        <div class="selfcheck-title">🪞 Це ти, якщо…</div>
+        <ul>
+          <li>Граєш від обох стін — задньої і бічної — досить впевнено</li>
+          <li>Бандеха виходить, хоч і не завжди з потрібною точністю</li>
+          <li>Рідко робиш прості помилки на легких м'ячах</li>
+          <li>Розумієш тактику сітка/захист і намагаєшся її дотримуватись</li>
+        </ul>
+      </div>
+      <div class="skills-list">
+        <div class="skill-item sk4"><strong>Стіна (задня + бічна)</strong>Вільно зустрічаєш м'яч від обох стін, не губиш позицію</div>
+        <div class="skill-item sk4"><strong>Bandeja</strong>Виконуєш удар над головою, контролюєш напрям — ще не завжди точно</div>
+        <div class="skill-item sk4"><strong>Подача</strong>Подача зі спіном або силою, варіюєш напрям навмисне</div>
+        <div class="skill-item sk4"><strong>Тактика</strong>Граєш у парі осмислено — займаєш сітку після атаки, захищаєш лоб</div>
+      </div>
+      <div class="tip-box">Найпоширеніший рівень серед гравців у Кракові — ти в хорошій компанії. Наступний крок: vibora (агресивна версія bandeja) та chiquita (низький удар по сітці). Час для перших аматорських турнірів!</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       LEVEL 3.5
+  ══════════════════════════════════════════════ -->
+  <div class="level-card" onclick="toggle(this)">
+    <div class="level-header">
+      <div class="level-pip pip5"></div>
+      <div class="level-num c5">3.5</div>
+      <div class="level-meta">
+        <div class="level-title">Впевнений гравець</div>
+        <div class="level-sub">Повний набір ударів, тактична гра, тиск на суперника</div>
+      </div>
+      <div class="level-bar-wrap">
+        <div class="bar-pct">Рівень 6/9</div>
+        <div class="level-bar"><div class="level-bar-fill bar5" style="width:62%"></div></div>
+      </div>
+      <div class="chevron">▼</div>
+    </div>
+    <div class="level-body">
+      <div class="tag-list">
+        <span class="tag">💪 Vibora — є</span>
+        <span class="tag">🧠 Тактично грамотний</span>
+        <span class="tag">🪟 Стіна — зброя</span>
+        <span class="tag">🏆 Турніри категорії D/C</span>
+      </div>
+      <div class="selfcheck">
+        <div class="selfcheck-title">🪞 Це ти, якщо…</div>
+        <ul>
+          <li>Vibora і bandeja — обидва удари є і виходять стабільно</li>
+          <li>Можеш чинити тиск на суперника серіями атак із сітки</li>
+          <li>Впевнено зустрічаєш складні м'ячі від стін, у тому числі після corner</li>
+          <li>Граєш у парі як єдиний механізм — знаєш де партнер завжди</li>
+        </ul>
+      </div>
+      <div class="skills-list">
+        <div class="skill-item sk5"><strong>Vibora</strong>Агресивний удар із ефектом — виходить стабільно, дає тиск</div>
+        <div class="skill-item sk5"><strong>Chiquita</strong>Низький удар по сітці — використовуєш для нейтралізації атаки</div>
+        <div class="skill-item sk5"><strong>Стіна (corner)</strong>Читаєш складні кути — м'яч від двох стін вже не проблема</div>
+        <div class="skill-item sk5"><strong>Тактика пари</strong>Комунікуєш з партнером, займаєш сітку як пара, знаєш коли захищатись</div>
+      </div>
+      <div class="tip-box">Ти вже "справжній" гравець у паделі — ця гра для тебе не просто хобі. Зосередься на смеші (bajada) та атакуючому завершенні очка. Регулярні тренування з тренером прискорять прогрес у 2 рази.</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       LEVEL 4.0
+  ══════════════════════════════════════════════ -->
+  <div class="level-card" onclick="toggle(this)">
+    <div class="level-header">
+      <div class="level-pip pip6"></div>
+      <div class="level-num c6">4.0</div>
+      <div class="level-meta">
+        <div class="level-title">Просунутий гравець</div>
+        <div class="level-sub">Технічно сильний, стабільний під тиском, грає на турнірах</div>
+      </div>
+      <div class="level-bar-wrap">
+        <div class="bar-pct">Рівень 7/9</div>
+        <div class="level-bar"><div class="level-bar-fill bar6" style="width:74%"></div></div>
+      </div>
+      <div class="chevron">▼</div>
+    </div>
+    <div class="level-body">
+      <div class="tag-list">
+        <span class="tag">⚡ Швидкий рефлекс</span>
+        <span class="tag">🎯 Точні удари</span>
+        <span class="tag">🔄 Змінює ритм гри</span>
+        <span class="tag">🏅 Категорія C/B</span>
+      </div>
+      <div class="selfcheck">
+        <div class="selfcheck-title">🪞 Це ти, якщо…</div>
+        <ul>
+          <li>Повний арсенал ударів: bandeja, vibora, chiquita, bajada, lob, смеш</li>
+          <li>Адаптуєш тактику залежно від стилю суперника прямо під час матчу</li>
+          <li>Стабільно граєш у важких ситуаціях — не "розсипаєшся" під тиском</li>
+          <li>Твоя пара — злагоджена команда з чіткими ролями та комунікацією</li>
+        </ul>
+      </div>
+      <div class="skills-list">
+        <div class="skill-item sk6"><strong>Bajada (смеш зі стіни)</strong>Б'єш смеш після відскоку від стіни — це фінішуючий удар</div>
+        <div class="skill-item sk6"><strong>Подача</strong>Потужна подача з варіаціями — slice, kick, flat — ставиш суперника у важку позицію</div>
+        <div class="skill-item sk6"><strong>Тактика</strong>Свідомо змінюєш ритм, напрям, силу — граєш на слабкі місця суперника</div>
+        <div class="skill-item sk6"><strong>Фізика</strong>Витримуєш 1,5–2 годинні матчі без суттєвого падіння якості</div>
+      </div>
+      <div class="tip-box">Ти входиш у топ 10% гравців Кракова. Регулярний тренер + відеоаналіз своєї гри — ось що дасть наступний стрибок. На цьому рівні прогрес вже про деталі, а не про базу.</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       LEVEL 4.5
+  ══════════════════════════════════════════════ -->
+  <div class="level-card" onclick="toggle(this)">
+    <div class="level-header">
+      <div class="level-pip pip7"></div>
+      <div class="level-num c7">4.5</div>
+      <div class="level-meta">
+        <div class="level-title">Напівпросунутий</div>
+        <div class="level-sub">Елітний аматор, граєш на рівні категорії B</div>
+      </div>
+      <div class="level-bar-wrap">
+        <div class="bar-pct">Рівень 8/9</div>
+        <div class="level-bar"><div class="level-bar-fill bar7" style="width:86%"></div></div>
+      </div>
+      <div class="chevron">▼</div>
+    </div>
+    <div class="level-body">
+      <div class="tag-list">
+        <span class="tag">🥈 Категорія B</span>
+        <span class="tag">🎯 Хірургічна точність</span>
+        <span class="tag">🧠 Читає гру наперед</span>
+        <span class="tag">💨 Фізично потужний</span>
+      </div>
+      <div class="selfcheck">
+        <div class="selfcheck-title">🪞 Це ти, якщо…</div>
+        <ul>
+          <li>Технічно виконуєш кожен удар майже бездоганно</li>
+          <li>Читаєш гру за 1–2 ходи наперед — передбачаєш дії суперника</li>
+          <li>Психологічно стабільний: не "падаєш" після серії помилок</li>
+          <li>Регулярно тренуєшся з тренером і граєш у турнірах</li>
+        </ul>
+      </div>
+      <div class="skills-list">
+        <div class="skill-item sk7"><strong>Техніка</strong>Ідеальна механіка всіх ударів — мінімум вимушених помилок</div>
+        <div class="skill-item sk7"><strong>Читання гри</strong>Передбачаєш удар суперника ще до його виконання — займаєш позицію заздалегідь</div>
+        <div class="skill-item sk7"><strong>Психологія</strong>Не губиш концентрацію на тай-брейку або при рахунку 0:3</div>
+        <div class="skill-item sk7"><strong>Пара</strong>Ідеальна синхронізація з партнером — ви граєте як один організм</div>
+      </div>
+      <div class="tip-box">Ти — один з найсильніших аматорів Кракова. Зазвичай гравці цього рівня або тренують інших, або готуються до виходу на напівпрофесіональний рівень. Вже думаєш про відеоаналіз і фізичну підготовку поза кортом.</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       LEVEL 5.0
+  ══════════════════════════════════════════════ -->
+  <div class="level-card" onclick="toggle(this)">
+    <div class="level-header">
+      <div class="level-pip pip8"></div>
+      <div class="level-num c8">5.0</div>
+      <div class="level-meta">
+        <div class="level-title">Елітний / Напівпрофесіонал</div>
+        <div class="level-sub">Найвищий аматорський рівень — топ-1% Кракова</div>
+      </div>
+      <div class="level-bar-wrap">
+        <div class="bar-pct">Рівень 9/9</div>
+        <div class="level-bar"><div class="level-bar-fill bar8" style="width:97%"></div></div>
+      </div>
+      <div class="chevron">▼</div>
+    </div>
+    <div class="level-body">
+      <div class="tag-list">
+        <span class="tag">🥇 Категорія A</span>
+        <span class="tag">💎 Елітна техніка</span>
+        <span class="tag">🌍 Міжнародні турніри</span>
+        <span class="tag">🎓 Тренує інших</span>
+      </div>
+      <div class="selfcheck">
+        <div class="selfcheck-title">🪞 Це ти, якщо…</div>
+        <ul>
+          <li>Граєш на рівні категорії A або їздиш на міжнародні турніри</li>
+          <li>Технічно досконалий — кожен удар виконаний з повним контролем</li>
+          <li>Граєш психологічно — маніпулюєш ритмом, тиснеш на суперника ментально</li>
+          <li>Гра — це серйозна частина твого життя: тренування, фізика, дієта</li>
+        </ul>
+      </div>
+      <div class="skills-list">
+        <div class="skill-item sk8"><strong>Техніка</strong>Бездоганна механіка кожного удару навіть у важких позиціях</div>
+        <div class="skill-item sk8"><strong>Тактика</strong>Прораховуєш точки, будуєш серії, нав'язуєш свій стиль гри</div>
+        <div class="skill-item sk8"><strong>Ментальна сила</strong>Виграєш матчі силою характеру — тиск тебе не зламає</div>
+        <div class="skill-item sk8"><strong>Фізика</strong>Рівень спортивної підготовки — як у профі: швидкість, витривалість, реакція</div>
+      </div>
+      <div class="tip-box">Ти — легенда краківського паделю. Таких гравців одиниці. Якщо хочеш рости далі — шлях лише один: виїзди на міжнародні турніри та тренування з профі-тренером за кордоном. Вітаємо!</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       QUICK REFERENCE TABLE
+  ══════════════════════════════════════════════ -->
+  <div class="section-label" style="margin-top:44px">Швидкий довідник — всі рівні</div>
+  <div class="ref-table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Рівень</th>
+          <th>Назва</th>
+          <th>Задня стіна</th>
+          <th>Bandeja</th>
+          <th>Vibora</th>
+          <th>Турніри</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="tl-num c0">1.0</span></td><td>Абсолютний новачок</td><td>❌</td><td>❌</td><td>❌</td><td>—</td></tr>
+        <tr><td><span class="tl-num c1">1.5</span></td><td>Перші кроки</td><td>🔶 Намагається</td><td>❌</td><td>❌</td><td>—</td></tr>
+        <tr><td><span class="tl-num c2">2.0</span></td><td>Початківець</td><td>🔶 Нестабільно</td><td>❌</td><td>❌</td><td>—</td></tr>
+        <tr><td><span class="tl-num c3">2.5</span></td><td>Любитель-поч.</td><td>✅ Є</td><td>🔶 Вчиться</td><td>❌</td><td>—</td></tr>
+        <tr><td><span class="tl-num c4">3.0</span></td><td>Середній любитель</td><td>✅ Добре</td><td>✅ Є</td><td>🔶 Вчиться</td><td>D</td></tr>
+        <tr><td><span class="tl-num c5">3.5</span></td><td>Впевнений гравець</td><td>✅ Впевнено</td><td>✅ Стабільно</td><td>✅ Є</td><td>D/C</td></tr>
+        <tr><td><span class="tl-num c6">4.0</span></td><td>Просунутий</td><td>✅ Відмінно</td><td>✅ Точно</td><td>✅ Стабільно</td><td>C/B</td></tr>
+        <tr><td><span class="tl-num c7">4.5</span></td><td>Напівпросунутий</td><td>✅ Майстерно</td><td>✅ Відмінно</td><td>✅ Відмінно</td><td>B/A</td></tr>
+        <tr><td><span class="tl-num c8">5.0</span></td><td>Елітний</td><td>✅ Бездоганно</td><td>✅ Бездоганно</td><td>✅ Бездоганно</td><td>A</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="footer">
+    <p>🎾 Грайте в паделі у Кракові — і головне, грайте з задоволенням!</p>
+    <p style="margin-top:14px; font-family:'Bebas Neue', sans-serif; font-size:22px; letter-spacing:3px; color:#d4f53c;">PADEL FLOW KRAKOW</p>
+    <p style="margin-top:6px; font-size:12px; color:#4a5568;">Рівні засновані на міжнародній класифікації FIP / WPT</p>
+  </div>
+</div>
+
+<script>
+  // toggle
+  function toggle(card) { card.classList.toggle('open'); }
+
+  // open first by default
+  document.querySelector('.level-card').classList.add('open');
+
+  // build visual progress strip
+  const levels = [
+    { num:'1.0', pct:8,  c:'#5ba8f5', h:20 },
+    { num:'1.5', pct:18, c:'#4dbdea', h:26 },
+    { num:'2.0', pct:28, c:'#3cf5c8', h:33 },
+    { num:'2.5', pct:38, c:'#3cf5a0', h:40 },
+    { num:'3.0', pct:50, c:'#b5f53c', h:50 },
+    { num:'3.5', pct:62, c:'#f5e03c', h:60 },
+    { num:'4.0', pct:74, c:'#f5b83c', h:70 },
+    { num:'4.5', pct:86, c:'#f5703c', h:82 },
+    { num:'5.0', pct:97, c:'#d43cf5', h:96 },
+  ];
+  const strip = document.getElementById('strip');
+  const cards = document.querySelectorAll('.level-card');
+  levels.forEach((l, i) => {
+    const seg = document.createElement('div');
+    seg.className = 'ps-seg';
+    seg.innerHTML = `
+      <div class="ps-bar" style="height:${l.h}px;background:${l.c};opacity:0.8;"></div>
+      <div class="ps-label" style="color:${l.c}">${l.num}</div>`;
+    seg.onclick = (e) => {
+      e.stopPropagation();
+      cards[i].scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (!cards[i].classList.contains('open')) cards[i].classList.add('open');
+    };
+    strip.appendChild(seg);
+  });
+</script>
+</body>
+</html>
